@@ -61,6 +61,25 @@ const EffectInfo g_effects[] = {
       { usage::Friction, DIEFT_CONDITION | ConditionFlags, ConditionParams, ConditionParams, DIEFF_POLAR | DIEFF_CARTESIAN } },
 };
 
+struct AxisAttributes {
+    DWORD flags;
+    DWORD usage;
+    DWORD reserved;
+};
+
+struct AxisInfo {
+    const wchar_t* index;
+    AxisAttributes attrs;
+    bool hasFF;
+};
+
+constexpr AxisInfo g_axes[] = {
+    { L"0", { DIDOI_FFACTUATOR, 0x00010030, 0 }, true },   // X axis (FF motor)
+    { L"1", { DIDOI_FFACTUATOR, 0x00010031, 0 }, true },   // Y axis (FF motor)
+    { L"2", { 0,                0x00010032, 0 }, false },  // Z / Throttle (no FF)
+    { L"5", { 0,                0x00010035, 0 }, false },  // Rz / Rudder twist (no FF)
+};
+
 struct ComClass {
     const CLSID& clsid;
     const wchar_t* name;
@@ -143,6 +162,21 @@ LSTATUS RegisterDevice(HKEY root, const wchar_t* device)
     }
     RegCloseKey(key);
 
+    DIFFOBJECTATTRIBUTES ffAxisAttrs = { 10000, 1000 };
+    for (const auto& axis : g_axes) {
+        std::wstring axisPath = oem + L"\\Axes\\" + axis.index;
+        HKEY axisKey;
+        if (RegCreateKeyExW(root, axisPath.c_str(), 0, nullptr, 0, KEY_WRITE, nullptr, &axisKey, nullptr) == ERROR_SUCCESS) {
+            RegSetValueExW(axisKey, L"Attributes", 0, REG_BINARY, (const BYTE*)&axis.attrs, sizeof(axis.attrs));
+            if (axis.hasFF) {
+                RegSetValueExW(axisKey, L"FFAttributes", 0, REG_BINARY, (const BYTE*)&ffAxisAttrs, sizeof(ffAxisAttrs));
+            } else {
+                RegDeleteValueW(axisKey, L"FFAttributes");
+            }
+            RegCloseKey(axisKey);
+        }
+    }
+    
     HKEY ff;
     rc = RegCreateKeyExW(root, ffPath.c_str(), 0, nullptr, 0, KEY_WRITE, nullptr, &ff, nullptr);
     if (rc != ERROR_SUCCESS)
@@ -179,6 +213,7 @@ void UnregisterDevice(HKEY root, const wchar_t* device)
         RegDeleteTreeW(root, ffPath.c_str());
     if (ValueIs(root, oem.c_str(), L"ConfigCLSID", CLSID_SaitekFFConfig))
         RegDeleteKeyValueW(root, oem.c_str(), L"ConfigCLSID");
+    // TODO: Delete also the axes keys???
 }
 
 // Reads an INF file (UTF-16 or ANSI) and checks whether it installs one of the supported sticks
