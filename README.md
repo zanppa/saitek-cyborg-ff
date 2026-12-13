@@ -1,5 +1,8 @@
 # Saitek Cyborg Evo Force force feedback driver for Windows 10 and 11
 
+**Note!** This is just my test branch to try to fix issues with this driver and SDL2 and SDL3 haptic system. For 
+other uses, use the parent repository!
+
 A new force feedback driver for the Saitek Cyborg Evo Force joystick (and probably the Cyborg 3D Force Stick
 and Cyborg 3D Rumble Force) that works on 64-bit Windows 10 and Windows 11, for both 64-bit and 32-bit games.
 
