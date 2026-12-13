@@ -314,8 +314,9 @@ HRESULT FFDevice::Merge(Effect& e, LPCDIEFFECT p, DWORD flags)
     if (flags & DIEP_TRIGGERREPEATINTERVAL)
         e.triggerRepeat = p->dwTriggerRepeatInterval;
     if (flags & DIEP_AXES) {
-        if (!p->cAxes || p->cAxes > 2 || !p->rgdwAxes)
+        if (!p->cAxes || !p->rgdwAxes)
             return DIERR_INVALIDPARAM;
+        if (p->cAxes > 2) p->cAxes = 2;    // TODO: Not sure if we should modify this directly, but let's see if this fixes SDL issues
         e.axisCount = p->cAxes;
         for (DWORD i = 0; i < p->cAxes; i++)
             e.axes[i] = p->rgdwAxes[i];
