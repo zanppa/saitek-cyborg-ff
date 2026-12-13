@@ -360,7 +360,7 @@ HRESULT FFDevice::Validate(const Effect& e) const
     case usage::SawtoothDown:
         return size == sizeof(DIPERIODIC) ? DI_OK : DIERR_INVALIDPARAM;
     default:
-        return size == sizeof(DICONDITION) || size == 2 * sizeof(DICONDITION) ? DI_OK : DIERR_INVALIDPARAM;
+        return size == sizeof(DICONDITION) || size == 2 * sizeof(DICONDITION) || size == 3 * sizeof(DICONDITION)? DI_OK : DIERR_INVALIDPARAM;
     }
 }
 
